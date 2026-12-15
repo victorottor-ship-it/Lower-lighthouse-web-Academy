@@ -1,0 +1,14 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /pdfs/{file} {
+      allow read: if request.auth != null && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.enrollmentStatus == 'active';
+      allow write: if request.auth.token.admin == true;
+    }
+    match /submissions/{uid}/{file} {
+      allow read: if request.auth.uid == uid || request.auth.token.admin == true;
+      allow write: if request.auth.uid == uid && request.resource.size < 10 * 1024 * 1024;
+    }
+    match /{all=**} { allow read, write: if false; }
+  }
+}

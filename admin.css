@@ -1,0 +1,5 @@
+/* Admin portal. Loads after ../style.css */
+.shell{display:flex;min-height:100vh}.side{width:230px;background:var(--navy);color:#fff;padding:20px}.side b{color:var(--gold)}
+.side a{display:block;padding:10px 0;color:#cbd2de;font-size:14px}.side a:hover{color:var(--champ)}.main{flex:1;padding:28px}
+@media(max-width:760px){.shell{flex-direction:column}.side{width:100%}}
+.side{background:var(--deep);border-right:3px solid var(--gold)}.side b::after{content:" · ADMIN";font-size:11px;color:var(--champ)}

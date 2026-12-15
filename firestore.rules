@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn(){ return request.auth != null; }
+    function isAdmin(){ return signedIn() && request.auth.token.admin == true; } // set only via Admin SDK
+    function active(){ return signedIn() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.enrollmentStatus == 'active'; }
+
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'student'
+        && request.resource.data.enrollmentStatus == 'pending_payment'
+        && request.resource.data.keys().hasOnly(['fullName','email','phone','role','enrollmentStatus','createdAt']);
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName','phone']);
+      allow delete: if isAdmin();
+    }
+    // Public catalogue (titles only); paid material is gated by active()
+    match /courses/{id}  { allow read: if true; allow write: if isAdmin(); }
+    match /modules/{id}  { allow read: if active() || isAdmin(); allow write: if isAdmin(); }
+    match /lessons/{id}  { allow read: if (active() && resource.data.published == true) || isAdmin(); allow write: if isAdmin(); }
+    match /pdfResources/{id} { allow read: if (active() && resource.data.published == true) || isAdmin(); allow write: if isAdmin(); }
+    match /liveClasses/{id}  { allow read: if (active() && resource.data.published == true) || isAdmin(); allow write: if isAdmin(); }
+    // Server/admin-controlled records: students read their own, never write
+    match /payments/{id}     { allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); allow write: if false; }
+    match /enrollments/{id}  { allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); allow write: if isAdmin(); }
+    match /attendance/{id}   { allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); allow write: if isAdmin(); }
+    match /certificates/{id} { allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); allow write: if isAdmin(); }
+    match /assignments/{id}  { allow read: if active() || isAdmin(); allow write: if isAdmin(); }
+    match /submissions/{id}  {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if active() && request.resource.data.uid == request.auth.uid
+        && !('grade' in request.resource.data) && !('feedback' in request.resource.data);
+      allow update: if isAdmin();
+    }
+    match /progress/{id}      { allow read, write: if isAdmin() || (signedIn() && request.auth.uid == id); }
+    match /notifications/{id} { allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); allow write: if isAdmin(); }
+    match /{other=**} { allow read, write: if false; }
+  }
+}
