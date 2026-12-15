@@ -1,7 +1,22 @@
-// Replace with YOUR Firebase web config (Console > Project settings > Your apps). Never commit server secrets here.
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+// Firebase web configuration for Lowerlighthouse Web Academy.
+// This client config is intended for browser use. Protect data with Firebase Security Rules.
+import {getApp, getApps, initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig={apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT.firebaseapp.com",projectId:"YOUR_PROJECT",storageBucket:"YOUR_PROJECT.appspot.com",messagingSenderId:"YOUR_SENDER_ID",appId:"YOUR_APP_ID"};
-const app=initializeApp(firebaseConfig);
-export const auth=getAuth(app), db=getFirestore(app);
+import {getStorage} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBeVXKyhigfJ0Bwn6cV_bcqUlNcfeYkSTk",
+  authDomain: "lowerlighthouse-web-academy.firebaseapp.com",
+  projectId: "lowerlighthouse-web-academy",
+  storageBucket: "lowerlighthouse-web-academy.firebasestorage.app",
+  messagingSenderId: "678060480128",
+  appId: "1:678060480128:web:ca4d0df2c8434639067865",
+  measurementId: "G-80VTKJG4YY"
+};
+
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+export const storage = getStorage(app);
