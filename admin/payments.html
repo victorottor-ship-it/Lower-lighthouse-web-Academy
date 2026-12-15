@@ -3,8 +3,8 @@
 .wrap{max-width:1050px;margin:30px auto;padding:20px}.panel{background:#fff;border:1px solid #e2e6ed;border-radius:12px;padding:20px;margin:16px 0}.item{border-bottom:1px solid #e2e6ed;padding:18px 0}.item:last-child{border:0}.muted{color:#667085}.btn{display:inline-block;padding:10px 15px;border:0;border-radius:7px;background:#d6a94e;color:#101c32;font-weight:700;cursor:pointer;margin:5px}.btn.reject{background:#eee;color:#333}.btn:disabled{opacity:.5}img.preview{display:block;max-width:260px;max-height:220px;object-fit:contain;margin:10px 0;border:1px solid #ddd}
 </style></head><body><main class="wrap"><p><a href="dashboard.html">← Admin dashboard</a></p><h1>OPay payment review</h1><p class="muted">Check the actual incoming transfer in your OPay account before approving a submission. A receipt image alone is not proof of payment.</p><section class="panel" id="items">Loading pending submissions…</section></main>
 <script type="module">
-import {guard} from "../auth-guard.js";import {db} from "../firebase.js";
-import {collection,getDocs,query,where,doc,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {guard} from "../auth-guard.js";import {db,auth} from "../firebase.js";
+import {collection,getDocs,query,where,doc,updateDoc,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const root=document.getElementById("items");
 function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;}
 try{
@@ -28,8 +28,10 @@ try{
     if(!confirm("Have you personally confirmed this ₦50,000 transfer in OPay? Approving will activate this student's account."))return;
     approve.disabled=reject.disabled=true;note.textContent="Approving…";
     try{
-     await updateDoc(doc(db,"users",d.uid),{enrollmentStatus:"active",paymentReference:d.transactionReference,paymentVerifiedAt:serverTimestamp()});
-     await updateDoc(doc(db,"paymentSubmissions",record.id),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:(await (await import("../firebase.js")).auth).currentUser.uid});
+     const batch=writeBatch(db);
+     batch.update(doc(db,"users",d.uid),{enrollmentStatus:"active",paymentReference:d.transactionReference,paymentVerifiedAt:serverTimestamp()});
+     batch.update(doc(db,"paymentSubmissions",record.id),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+     await batch.commit();
      note.textContent="Payment approved and student access activated.";card.remove();
      if(!root.querySelector(".item"))root.textContent="There are no pending payment submissions.";
     }catch(err){note.textContent="Approval failed: "+err.message;approve.disabled=reject.disabled=false;}
