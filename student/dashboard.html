@@ -1,33 +1,31 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student Dashboard</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../student.css"><style id="inline-fallback">:root{--navy:#101C32;--deep:#091323;--royal:#192B48;--gold:#D6A94E;--champ:#E8C779;--white:#fff;--soft:#F5F6F8;--slate:#667085;--border:#E2E6ED;--ok:#198754;--warn:#D99A27;--err:#DC3545}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,Poppins,system-ui,sans-serif;background:var(--soft);color:var(--navy)}
-a{color:inherit;text-decoration:none}.wrap{max-width:1100px;margin:auto;padding:0 20px}
-.nav{background:var(--navy);color:#fff}.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;flex-wrap:wrap}
-.nav b{color:var(--gold);letter-spacing:.5px}.nav a{margin-left:18px;font-size:14px}.nav a:hover{color:var(--champ)}
-.btn{display:inline-block;background:var(--gold);color:var(--navy);border:0;padding:12px 22px;border-radius:8px;font-weight:600;cursor:pointer;font-size:15px}
-.btn:hover{background:var(--champ)}.btn.ghost{background:transparent;border:1px solid var(--gold);color:var(--gold)}
-.hero{background:var(--navy);color:#fff;padding:80px 0}.hero h1{font-size:clamp(28px,5vw,48px);margin:0 0 14px}.hero p{color:#cbd2de;max-width:620px}
-.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));padding:40px 0}
+a{color:inherit;text-decoration:none}.btn{display:inline-block;background:var(--gold);color:var(--navy);border:0;padding:12px 22px;border-radius:8px;font-weight:600;cursor:pointer;font-size:15px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));padding:25px 0}
 .card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:22px;box-shadow:0 2px 8px rgba(16,28,50,.06)}
-.card h3{margin-top:0}.muted{color:var(--slate)}.fee{color:var(--gold);font-size:28px;font-weight:700}
-.form{max-width:420px;margin:50px auto}.form label{display:block;margin:14px 0 6px;font-size:14px}
-.form input{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:15px}
-.msg{margin-top:12px;font-size:14px}.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
-.badge{padding:3px 10px;border-radius:99px;font-size:12px;color:#fff;background:var(--warn)}.badge.active{background:var(--ok)}.badge.failed{background:var(--err)}
-footer{background:var(--deep);color:#aab3c5;text-align:center;padding:26px;font-size:14px}
-/* Student portal. Loads after ../style.css */
-.shell{display:flex;min-height:100vh}.side{width:230px;background:var(--navy);color:#fff;padding:20px}.side b{color:var(--gold)}
-.side a{display:block;padding:10px 0;color:#cbd2de;font-size:14px}.side a:hover{color:var(--champ)}.main{flex:1;padding:28px}
+.muted{color:var(--slate)}.badge{padding:3px 10px;border-radius:99px;font-size:12px;color:#fff;background:var(--warn)}.badge.active,.badge.approved{background:var(--ok)}.badge.rejected{background:var(--err)}
+.shell{display:flex;min-height:100vh}.side{width:230px;background:var(--navy);color:#fff;padding:20px;border-right:3px solid var(--gold)}.side b{color:var(--gold)}.side a{display:block;padding:10px 0;color:#cbd2de;font-size:14px}.side a:hover{color:var(--champ)}.main{flex:1;padding:28px}
 @media(max-width:760px){.shell{flex-direction:column}.side{width:100%}}
-.side{border-right:3px solid var(--gold)}
 </style></head><body>
 <div class="shell"><aside class="side"><b>LLWA Student</b><a href="dashboard.html">Dashboard Overview</a><a href="../payment.html">Payments</a><a href="../library.html">Digital Library</a><a href="../videos.html">Video Lessons</a><a href="../classroom.html">Zoom Classroom</a><a href="#" id="out">Logout</a></aside>
-<main class="main"><h2 id="hello">Loading…</h2><div class="grid"><div class="card"><h3>Enrollment status</h3><span id="status" class="badge">…</span><p id="note" class="muted"></p><a class="btn" id="payLink" href="../payment.html">Pay ₦50,000</a></div><div class="card"><h3>Digital Library</h3><p class="muted">Access your protected PDF notes and learning resources.</p><a class="btn" href="../library.html">Open Library</a></div><div class="card"><h3>Video Lessons</h3><p class="muted">Watch your academy video lessons.</p><a class="btn" href="../videos.html">Watch Videos</a></div><div class="card"><h3>Live Zoom Classroom</h3><p class="muted">View scheduled classes and join live lessons.</p><a class="btn" href="../classroom.html">Enter Classroom</a></div></div></main></div>
+<main class="main"><h2 id="hello">Loading…</h2><div class="grid">
+<div class="card"><h3>Enrollment status</h3><span id="status" class="badge">…</span><p id="note" class="muted"></p><a class="btn" id="payLink" href="../payment.html">Pay ₦50,000</a></div>
+<div class="card"><h3>Payment submission</h3><p id="paymentState" class="muted">Checking your submissions…</p><a href="../payment.html">Open payment page</a></div>
+<div class="card"><h3>Digital Library</h3><p class="muted">Access your protected PDF notes and learning resources.</p><a class="btn" href="../library.html">Open Library</a></div>
+<div class="card"><h3>Video Lessons</h3><p class="muted">Watch your academy video lessons.</p><a class="btn" href="../videos.html">Watch Videos</a></div>
+<div class="card"><h3>Live Zoom Classroom</h3><p class="muted">View scheduled classes and join live lessons.</p><a class="btn" href="../classroom.html">Enter Classroom</a></div>
+</div></main></div>
 <script type="module">
 import {guard,logout} from "../auth-guard.js";import {db} from "../firebase.js";
-import {doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {doc,getDoc,collection,getDocs,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const u=await guard();const p=(await getDoc(doc(db,"users",u.uid))).data()||{};
-hello.textContent="Welcome, "+(p.fullName||u.displayName||"Student");
-const s=p.enrollmentStatus||"pending_payment";status.textContent=s.replace("_"," ");status.className="badge"+(s==="active"?" active":"");
-note.textContent=s==="active"?"Your enrollment is active. Your library, lessons and Zoom classroom are available.":"Complete the ₦50,000 payment. Your library, video lessons and classroom access unlock after secure verification.";if(s==="active")document.getElementById("payLink").hidden=true;
-out.onclick=e=>{e.preventDefault();logout()};
+document.getElementById("hello").textContent="Welcome, "+(p.fullName||u.displayName||"Student");
+const s=p.enrollmentStatus||"pending_payment",status=document.getElementById("status");
+status.textContent=s.replaceAll("_"," ");status.className="badge"+(s==="active"?" active":"");
+document.getElementById("note").textContent=s==="active"?"Your enrollment is active. Your library, lessons and Zoom classroom are available.":"Transfer ₦50,000 to the OPay account on the payment page, then submit your reference and receipt. Access opens after administrator approval.";
+if(s==="active")document.getElementById("payLink").hidden=true;
+const paymentState=document.getElementById("paymentState");
+try{const snap=await getDocs(query(collection(db,"paymentSubmissions"),where("uid","==",u.uid)));if(snap.empty){paymentState.textContent="No payment submission yet. Make your OPay transfer and submit your receipt."; }else{const items=snap.docs.sort((a,b)=>(b.data().submittedAt?.toMillis?.()||0)-(a.data().submittedAt?.toMillis?.()||0));const latest=items[0].data();paymentState.textContent="Latest submission: "+(latest.status||"pending")+". Reference: "+(latest.transactionReference||"not available")+(latest.adminNote?" — "+latest.adminNote:"");}}
+catch(e){paymentState.textContent="Payment submission status is temporarily unavailable.";}
+document.getElementById("out").onclick=e=>{e.preventDefault();logout()};
 </script></body></html>
