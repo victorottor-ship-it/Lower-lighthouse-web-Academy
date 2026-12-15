@@ -19,6 +19,8 @@ Student workflow:
 A receipt upload is only a claim, not proof of payment. Always confirm the money has arrived in the OPay account before approving. Never ask students for their OPay PIN or OTP.
 
 ## Admin setup
+
+The repository includes `firebase.json` and `.firebaserc` for the correct Firebase project. From the repository root, after installing Firebase CLI and signing in with a project-owner/admin account, deploy the security rules with `firebase deploy --only firestore:rules,storage`. Review the rules before deploying them to production.
 - Admin pages: `admin/dashboard.html`, `admin/payments.html`, and `admin/content.html`.
 - Admin accounts must have the Firebase custom claim `admin: true`. Set this securely using the Firebase Admin SDK from a trusted server; never allow a browser form to grant itself admin privileges.
 - Deploy the updated `firestore.rules` and `storage.rules` to the Firebase project.
