@@ -16,7 +16,7 @@ Configure Worker secrets/vars:
 - `FIREBASE_WEB_API_KEY` (Firebase web API key)
 - `FIREBASE_SERVICE_ACCOUNT_JSON` (secret JSON for a service account with Firestore access)
 - `FIREBASE_PROJECT_ID` = `lowerlighthouse-web-academy`
-- `PAYMENT_CALLBACK_URL` = your deployed site's payment-return URL
+- `PAYMENT_CALLBACK_URL` = `https://YOUR-SITE/payment-return.html` (replace with the real deployed site URL)
 
 The payment Worker must be deployed behind the same origin at `/api/payment/*` or the frontend fetch URLs must be changed to its API URL. Configure the callback page to call the verify endpoint; do not manually mark students active. A production deployment should also add Paystack webhook signature verification and idempotency before public launch.
 
