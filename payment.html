@@ -7,9 +7,9 @@
 </section><section class="panel"><h2>Submit payment for verification</h2><form id="paymentForm"><label for="reference">OPay transaction reference</label><input id="reference" required minlength="5" maxlength="100" autocomplete="off" placeholder="Enter transaction reference"><label for="receipt">Transfer receipt (image or PDF, max 8 MB)</label><input id="receipt" type="file" accept="image/*,application/pdf" required><button class="btn" id="submitBtn" type="submit">Submit payment</button><p class="status" id="status" role="status" aria-live="polite"></p></form></section></main>
 <script type="module">
 import {guard} from "./auth-guard.js";
-import {db,storage} from "./firebase.js";
+import {db,auth} from "./firebase.js";
 import {collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {ref,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
 const form=document.getElementById("paymentForm"),status=document.getElementById("status"),btn=document.getElementById("submitBtn");
 try{
  const user=await guard({loginPath:"login.html"});
@@ -20,11 +20,13 @@ try{
   if(!(/^image\//.test(file.type)||file.type==="application/pdf")){status.textContent="Upload an image or PDF receipt.";return;}
   btn.disabled=true;status.textContent="Uploading receipt and submitting for review…";
   try{
-   const safeName=crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-   const fileRef=ref(storage,"submissions/"+user.uid+"/"+safeName);
-   await uploadBytes(fileRef,file,{contentType:file.type});
-   const receiptUrl=await getDownloadURL(fileRef);
-   await addDoc(collection(db,"paymentSubmissions"),{uid:user.uid,email:user.email||"",amount:50000,currency:"NGN",method:"OPay",accountNumber:"8061793658",accountName:"Victor Emeka Ottoh",transactionReference:reference,receiptUrl,receiptPath:"submissions/"+user.uid+"/"+safeName,status:"pending",submittedAt:serverTimestamp()});
+   const token=await auth.currentUser.getIdToken();
+   const upload=await fetch("https://ygbvkcvuuqvmvakaoyar.supabase.co/functions/v1/academy-receipts",{
+    method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":file.type,"X-File-Name":file.name},body:file
+   });
+   const uploaded=await upload.json();
+   if(!upload.ok)throw new Error(uploaded.error||"Receipt upload failed.");
+   await addDoc(collection(db,"paymentSubmissions"),{uid:user.uid,email:user.email||"",amount:50000,currency:"NGN",method:"OPay",accountNumber:"8061793658",accountName:"Victor Emeka Ottoh",transactionReference:reference,receiptPath:uploaded.path,receiptProvider:"supabase",status:"pending",submittedAt:serverTimestamp()});
    status.textContent="Your payment submission has been received. It is pending administrator verification. You will see access enabled after approval.";
    form.reset();
   }catch(err){status.textContent="Submission failed: "+err.message;btn.disabled=false;}
