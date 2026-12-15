@@ -20,14 +20,14 @@ footer{background:var(--deep);color:#aab3c5;text-align:center;padding:26px;font-
 @media(max-width:760px){.shell{flex-direction:column}.side{width:100%}}
 .side{border-right:3px solid var(--gold)}
 </style></head><body>
-<div class="shell"><aside class="side"><b>LLWA Student</b><a href="dashboard.html">Dashboard Overview</a><a href="#" id="out">Logout</a></aside>
-<main class="main"><h2 id="hello">Loading…</h2><div class="grid"><div class="card"><h3>Enrollment status</h3><span id="status" class="badge">…</span><p id="note" class="muted"></p></div></div></main></div>
+<div class="shell"><aside class="side"><b>LLWA Student</b><a href="dashboard.html">Dashboard Overview</a><a href="../payment.html">Payments</a><a href="../library.html">Digital Library</a><a href="../videos.html">Video Lessons</a><a href="../classroom.html">Zoom Classroom</a><a href="#" id="out">Logout</a></aside>
+<main class="main"><h2 id="hello">Loading…</h2><div class="grid"><div class="card"><h3>Enrollment status</h3><span id="status" class="badge">…</span><p id="note" class="muted"></p><a class="btn" id="payLink" href="../payment.html">Pay ₦50,000</a></div><div class="card"><h3>Digital Library</h3><p class="muted">Access your protected PDF notes and learning resources.</p><a class="btn" href="../library.html">Open Library</a></div><div class="card"><h3>Video Lessons</h3><p class="muted">Watch your academy video lessons.</p><a class="btn" href="../videos.html">Watch Videos</a></div><div class="card"><h3>Live Zoom Classroom</h3><p class="muted">View scheduled classes and join live lessons.</p><a class="btn" href="../classroom.html">Enter Classroom</a></div></div></main></div>
 <script type="module">
 import {guard,logout} from "../auth-guard.js";import {db} from "../firebase.js";
 import {doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const u=await guard();const p=(await getDoc(doc(db,"users",u.uid))).data()||{};
 hello.textContent="Welcome, "+(p.fullName||u.displayName||"Student");
 const s=p.enrollmentStatus||"pending_payment";status.textContent=s.replace("_"," ");status.className="badge"+(s==="active"?" active":"");
-note.textContent=s==="active"?"You have full access to your courses.":"Paid course materials unlock after the academy confirms your ₦50,000 payment.";
+note.textContent=s==="active"?"Your enrollment is active. Your library, lessons and Zoom classroom are available.":"Complete the ₦50,000 payment. Your library, video lessons and classroom access unlock after secure verification.";if(s==="active")document.getElementById("payLink").hidden=true;
 out.onclick=e=>{e.preventDefault();logout()};
 </script></body></html>
