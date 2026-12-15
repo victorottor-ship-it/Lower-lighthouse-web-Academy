@@ -5,14 +5,23 @@
 <script type="module">
 import {auth} from "../firebase.js";
 import {signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const ADMIN_EMAIL="victorottor@gmail.com";
 const form=document.getElementById("adminLogin"),message=document.getElementById("message"),button=document.getElementById("submit");
 form.addEventListener("submit",async event=>{event.preventDefault();button.disabled=true;message.textContent="Checking administrator access…";
 try{
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ if(email!==ADMIN_EMAIL){throw new Error("This email is not authorized for administrator access.");}
  if(auth.currentUser)await signOut(auth);
- const credential=await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("password").value);
+ const credential=await signInWithEmailAndPassword(auth,email,document.getElementById("password").value);
  const token=await credential.user.getIdTokenResult(true);
  if(token.claims.admin!==true){await signOut(auth);throw new Error("This account does not have administrator permission. Use an authorized admin account.");}
  location.href="dashboard.html";
-}catch(error){message.textContent=error.message||"Administrator sign-in failed.";button.disabled=false;}
+}catch(error){
+ const code=error.code||"";
+ message.textContent=code==="auth/invalid-credential"||code==="auth/wrong-password"||code==="auth/user-not-found"
+  ?"Firebase rejected this email/password. Confirm the password or use Forgot password in Firebase Authentication."
+  :error.message||"Administrator sign-in failed.";
+ button.disabled=false;
+}
 });
 </script></body></html>
