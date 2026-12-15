@@ -14,7 +14,7 @@ async function call(action,body={}){
  const result=await response.json();if(!response.ok)throw new Error(result.error||"Request failed.");return result;
 }
 try{
- await guard({admin:true,loginPath:"../login.html"});
+ await guard({admin:true,loginPath:"login.html"});
  async function load(){
   root.textContent="Loading pending submissions…";
   const result=await call("list-pending");
