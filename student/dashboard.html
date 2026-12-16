@@ -23,7 +23,7 @@ const u=await guard();const p=(await getDoc(doc(db,"users",u.uid))).data()||{};
 document.getElementById("hello").textContent="Welcome, "+(p.fullName||u.displayName||"Student");
 const s=p.enrollmentStatus||"pending_payment",status=document.getElementById("status");
 status.textContent=s.replaceAll("_"," ");status.className="badge"+(s==="active"?" active":"");
-document.getElementById("note").textContent=s==="active"?"Your enrollment is active. Your library, lessons and Zoom classroom are available.":"Transfer ₦50,000 to the OPay account on the payment page, then submit your reference and receipt. Access opens after administrator approval.";
+document.getElementById("note").textContent=s==="active"?"Your enrollment is active. Your downloads, in-page video lessons, Web Development Studio and classroom are available.":"Transfer ₦50,000 to the OPay account on the payment page, then submit your reference and receipt. Access opens after administrator approval.";
 if(s==="active")document.getElementById("payLink").hidden=true;
 const paymentState=document.getElementById("paymentState");
 try{const snap=await getDocs(query(collection(db,"paymentSubmissions"),where("uid","==",u.uid)));if(snap.empty){paymentState.textContent="No payment submission yet. Make your OPay transfer and submit your receipt."; }else{const items=snap.docs.sort((a,b)=>(b.data().submittedAt?.toMillis?.()||0)-(a.data().submittedAt?.toMillis?.()||0));const latest=items[0].data();paymentState.textContent="Latest submission: "+(latest.status||"pending")+". Reference: "+(latest.transactionReference||"not available")+(latest.adminNote?" — "+latest.adminNote:"");}}
