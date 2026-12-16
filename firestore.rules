@@ -9,10 +9,15 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow create: if signedIn() && request.auth.uid == uid
+      allow create: if (signedIn() && request.auth.uid == uid
         && request.resource.data.role == 'student'
         && request.resource.data.enrollmentStatus == 'pending_payment'
-        && request.resource.data.keys().hasOnly(['fullName','email','phone','role','enrollmentStatus','createdAt']);
+        && request.resource.data.keys().hasOnly(['fullName','email','phone','role','enrollmentStatus','createdAt']))
+        || (isAdmin()
+        && request.resource.data.role == 'student'
+        && request.resource.data.enrollmentStatus == 'active'
+        && request.resource.data.keys().hasAll(['email','role','enrollmentStatus','createdAt','paymentReference','paymentVerifiedAt'])
+        && request.resource.data.keys().hasOnly(['fullName','email','role','enrollmentStatus','createdAt','paymentReference','paymentVerifiedAt']));
       allow update: if (signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName','phone']))
         || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enrollmentStatus','paymentReference','paymentVerifiedAt']));
