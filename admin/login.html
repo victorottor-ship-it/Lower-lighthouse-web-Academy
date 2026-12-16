@@ -1,25 +1,42 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Login | Lowerlighthouse Web Academy</title><link rel="stylesheet" href="../style.css"><style>
-.wrap{max-width:480px;margin:48px auto;padding:20px}.panel{background:#fff;border:1px solid #e2e6ed;border-radius:14px;padding:26px;box-shadow:0 3px 14px rgba(16,28,50,.07)}label{display:block;margin:14px 0 6px;font-weight:600}input{width:100%;padding:12px;border:1px solid #ccd2dc;border-radius:8px;font:inherit}.btn{display:block;width:100%;margin-top:18px;padding:12px;border:0;border-radius:8px;background:#d6a94e;color:#101c32;font-weight:700;font-size:15px;cursor:pointer}.muted{color:#667085}.msg{margin-top:14px;font-size:14px}.back{display:inline-block;margin-bottom:18px}
-</style></head><body><main class="wrap"><a class="back" href="../student/dashboard.html">← Student dashboard</a><section class="panel"><h1>Admin</h1><p class="muted">Sign in with the authorized, email-verified administrator account.</p><form id="adminLogin"><label for="email">Administrator email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button class="btn" id="submit" type="submit">Log in as Admin</button><p class="msg" id="message" role="status" aria-live="polite"></p></form></section></main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Access | Lowerlighthouse Web Academy</title><link rel="stylesheet" href="../style.css"><style>
+.wrap{max-width:480px;margin:48px auto;padding:20px}.panel{background:#fff;border:1px solid #e2e6ed;border-radius:14px;padding:26px;box-shadow:0 3px 14px rgba(16,28,50,.07)}label{display:block;margin:14px 0 6px;font-weight:600}input{width:100%;padding:12px;border:1px solid #ccd2dc;border-radius:8px;font:inherit;box-sizing:border-box}.btn{display:block;width:100%;margin-top:18px;padding:12px;border:0;border-radius:8px;background:#d6a94e;color:#101c32;font-weight:700;font-size:15px;cursor:pointer}.secondary{background:#eef1f5;color:#101c32}.muted{color:#667085}.msg{margin-top:14px;font-size:14px;line-height:1.5}.back{display:inline-block;margin-bottom:18px}.hidden{display:none!important}
+</style></head><body><main class="wrap"><a class="back" href="../index.html">← Back to website</a><section class="panel"><h1 id="heading">Administrator Login</h1><p class="muted" id="intro">Sign in using the single authorized administrator email address.</p><form id="adminForm"><label for="email">Administrator email</label><input id="email" type="email" value="victorottor@gmail.com" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required><div id="confirmWrap" class="hidden"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="submit" type="submit">Log in as Admin</button><button class="btn secondary" id="modeToggle" type="button">Create administrator account</button><p class="msg" id="message" role="status" aria-live="polite"></p></form></section></main>
 <script type="module">
 import {auth} from "../firebase.js";
-import {signInWithEmailAndPassword,signOut,sendEmailVerification} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendEmailVerification} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const ADMIN_EMAIL="victorottor@gmail.com";
-const form=document.getElementById("adminLogin"),message=document.getElementById("message"),button=document.getElementById("submit");
-form.addEventListener("submit",async event=>{event.preventDefault();button.disabled=true;message.textContent="Checking administrator access…";
+const form=document.getElementById("adminForm"),message=document.getElementById("message"),submit=document.getElementById("submit"),toggle=document.getElementById("modeToggle"),heading=document.getElementById("heading"),intro=document.getElementById("intro"),confirmWrap=document.getElementById("confirmWrap"),emailInput=document.getElementById("email"),passwordInput=document.getElementById("password"),confirmInput=document.getElementById("confirmPassword");
+let creating=false;
+toggle.addEventListener("click",()=>{creating=!creating;heading.textContent=creating?"Create Administrator Account":"Administrator Login";intro.textContent=creating?"Create the one permitted administrator account. Only the authorized email below is accepted.":"Sign in using the single authorized administrator email address.";submit.textContent=creating?"Create Admin Account":"Log in as Admin";toggle.textContent=creating?"Return to Admin Login":"Create administrator account";confirmWrap.classList.toggle("hidden",!creating);passwordInput.autocomplete=creating?"new-password":"current-password";message.textContent="";});
+form.addEventListener("submit",async event=>{event.preventDefault();submit.disabled=true;toggle.disabled=true;message.textContent=creating?"Creating the administrator account…":"Checking administrator access…";
 try{
- const email=document.getElementById("email").value.trim().toLowerCase();
- if(email!==ADMIN_EMAIL)throw new Error("This email is not authorized for administrator access.");
- if(auth.currentUser)await signOut(auth);
- const credential=await signInWithEmailAndPassword(auth,email,document.getElementById("password").value);
- await credential.user.reload();
- if(!credential.user.emailVerified){await sendEmailVerification(credential.user);await signOut(auth);throw new Error("A verification email has been sent. Open it, verify your email, then return here and sign in again.");}
- location.href="dashboard.html";
+ const email=emailInput.value.trim().toLowerCase();
+ if(email!==ADMIN_EMAIL)throw new Error("Registration is restricted to victorottor@gmail.com. No other email can create an administrator account.");
+ const password=passwordInput.value;
+ if(creating){
+  if(password.length<8)throw new Error("Use a password with at least 8 characters.");
+  if(password!==confirmInput.value)throw new Error("The passwords do not match.");
+  if(auth.currentUser)await signOut(auth);
+  const credential=await createUserWithEmailAndPassword(auth,ADMIN_EMAIL,password);
+  await sendEmailVerification(credential.user);
+  await signOut(auth);
+  creating=false;heading.textContent="Administrator Login";intro.textContent="Your account has been created. Verify the email sent to victorottor@gmail.com, then sign in here.";submit.textContent="Log in as Admin";toggle.textContent="Create administrator account";confirmWrap.classList.add("hidden");passwordInput.value="";confirmInput.value="";
+  message.textContent="Account created. Check victorottor@gmail.com for the verification email. Admin access remains locked until the email is verified.";
+ }else{
+  if(auth.currentUser)await signOut(auth);
+  const credential=await signInWithEmailAndPassword(auth,ADMIN_EMAIL,password);
+  await credential.user.reload();
+  if(!credential.user.emailVerified){await sendEmailVerification(credential.user);await signOut(auth);throw new Error("Your email is not verified yet. A new verification email has been sent. Verify it, then sign in again.");}
+  location.href="dashboard.html";
+ }
 }catch(error){
  const code=error.code||"";
- message.textContent=code==="auth/invalid-credential"||code==="auth/wrong-password"||code==="auth/user-not-found"?"Firebase rejected this email/password. Confirm the password or reset it.":error.message||"Administrator sign-in failed.";
- button.disabled=false;
+ if(code==="auth/email-already-in-use")message.textContent="An account already exists for this email. Return to Admin Login and sign in with its password, or use Firebase password reset.";
+ else if(code==="auth/weak-password")message.textContent="Choose a stronger password with at least 8 characters.";
+ else if(code==="auth/invalid-credential"||code==="auth/wrong-password"||code==="auth/user-not-found")message.textContent="Firebase rejected the email/password. Check the password or reset it.";
+ else message.textContent=error.message||"The request could not be completed.";
 }
+submit.disabled=false;toggle.disabled=false;
 });
 </script></body></html>
