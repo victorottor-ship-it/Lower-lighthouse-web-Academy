@@ -40,14 +40,25 @@ try{
    approve.addEventListener("click",async()=>{
     if(!confirm("Have you personally confirmed this ₦50,000 transfer in OPay? Approving will activate this student's account."))return;
     approve.disabled=reject.disabled=true;note.textContent="Activating student and recording approval…";
+    let stage="checking administrator session";
     try{
      if(!auth.currentUser)throw new Error("Administrator session expired. Sign in again.");
-     await auth.currentUser.getIdToken(true);
-     await updateDoc(doc(db,"users",d.uid),{enrollmentStatus:"active",paymentReference:d.transaction_reference,paymentVerifiedAt:serverTimestamp()});
+     const tokenResult=await auth.currentUser.getIdTokenResult(true);
+     if(tokenResult.claims.email!=="victorottor@gmail.com" || tokenResult.claims.email_verified!==true){
+      throw new Error("The refreshed Firebase token is missing the verified administrator claims. Sign out, verify victorottor@gmail.com, then sign in again.");
+     }
+     if(!d.uid)throw new Error("This payment record has no student UID; no changes were made.");
+     stage="activating the student in Firebase Firestore";
+     await updateDoc(doc(db,"users",d.uid),{enrollmentStatus:"active",paymentReference:d.transaction_reference||"",paymentVerifiedAt:serverTimestamp()});
+     stage="recording the approval in Supabase";
      await call("review",{id:d.id,status:"approved"});
      note.textContent="Payment approved and student access activated.";card.remove();
      if(!root.querySelector(".item"))root.textContent="There are no pending payment submissions.";
-    }catch(err){note.textContent="Approval could not be completed: "+err.message+". Check the student's access status before retrying.";approve.disabled=reject.disabled=false;}
+    }catch(err){
+     const code=err?.code? " ["+err.code+"]":"";
+     note.textContent="Failed while "+stage+code+": "+(err?.message||String(err))+". No further approval step was attempted. If Firebase activation succeeded but Supabase review failed, the student may already have access; check the student record before retrying.";
+     approve.disabled=reject.disabled=false;
+    }
    });
    reject.addEventListener("click",async()=>{
     const reason=prompt("Reason for rejecting this submission (required):");if(!reason?.trim())return;
