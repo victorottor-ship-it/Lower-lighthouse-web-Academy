@@ -1,10 +1,19 @@
-// UX-only redirect. Real protection is enforced by security/firestore.rules and storage.rules.
+// Centralized authorization guard. Admin identity is restricted to one verified Firebase email.
 import {auth} from "./firebase.js";
 import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-export function guard({admin=false,loginPath="../login.html"}={}){
-  return new Promise(res=>onAuthStateChanged(auth,async u=>{
-    if(!u){location.href=loginPath;return}
-    if(admin){const t=await u.getIdTokenResult(true);if(!t.claims.admin){location.href=loginPath;return}}
-    res(u)}));
+const ADMIN_EMAIL="victorottor@gmail.com";
+export function isAcademyAdmin(user){
+  return !!user && user.email?.toLowerCase()===ADMIN_EMAIL && user.emailVerified===true;
 }
-export const logout=p=>signOut(auth).then(()=>location.href=p||"../login.html");
+export function guard({admin=false,loginPath="../login.html"}={}){
+  return new Promise((resolve,reject)=>onAuthStateChanged(auth,async user=>{
+    if(!user){location.href=loginPath;return;}
+    if(admin && !isAcademyAdmin(user)){
+      reject(new Error("This account does not have administrator permission."));
+      location.href=loginPath;
+      return;
+    }
+    resolve(user);
+  }));
+}
+export const logout=path=>signOut(auth).then(()=>location.href=path||"../login.html");
