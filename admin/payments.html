@@ -5,7 +5,7 @@
 <script type="module">
 import {guard} from "../auth-guard.js";
 import {db,auth} from "../firebase.js";
-import {doc,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {doc,getDoc,setDoc,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const root=document.getElementById("items"),endpoint="https://ygbvkcvuuqvmvakaoyar.supabase.co/functions/v1/academy-receipts";
 function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;}
 async function call(action,body={}){
@@ -49,14 +49,14 @@ try{
      }
      if(!d.uid)throw new Error("This payment record has no student UID; no changes were made.");
      stage="activating the student in Firebase Firestore";
-     await updateDoc(doc(db,"users",d.uid),{enrollmentStatus:"active",paymentReference:d.transaction_reference||"",paymentVerifiedAt:serverTimestamp()});
+     const studentRef=doc(db,"users",d.uid);\n     const studentSnap=await getDoc(studentRef);\n     if(studentSnap.exists()){\n      await updateDoc(studentRef,{enrollmentStatus:"active",paymentReference:d.transaction_reference||"",paymentVerifiedAt:serverTimestamp()});\n     }else{\n      await setDoc(studentRef,{fullName:(d.email||"").split("@")[0]||"Student",email:d.email||"",role:"student",enrollmentStatus:"active",createdAt:serverTimestamp(),paymentReference:d.transaction_reference||"",paymentVerifiedAt:serverTimestamp()});\n     }
      stage="recording the approval in Supabase";
      await call("review",{id:d.id,status:"approved"});
      note.textContent="Payment approved and student access activated.";card.remove();
      if(!root.querySelector(".item"))root.textContent="There are no pending payment submissions.";
     }catch(err){
      const code=err?.code? " ["+err.code+"]":"";
-     note.textContent="Failed while "+stage+code+": "+(err?.message||String(err))+". No further approval step was attempted. If Firebase activation succeeded but Supabase review failed, the student may already have access; check the student record before retrying.";
+     note.textContent="Failed while "+stage+code+": "+(err?.message||String(err))+". "+(err?.code==="permission-denied"&&stage.includes("Firestore")?"The deployed Firestore rules may not yet include the verified-admin activation rule. Publish the repository firestore.rules file to Firebase project lowerlighthouse-web-academy, then retry only after checking the student profile. ":"")+"No further approval step was attempted. If Firebase activation succeeded but Supabase review failed, check the student record before retrying.";
      approve.disabled=reject.disabled=false;
     }
    });
