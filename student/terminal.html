@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practical Linux Terminal | Lowerlighthouse Web Academy</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#101c32;font-family:Inter,system-ui,sans-serif}.top{background:#101c32;color:white;padding:16px 20px;border-bottom:3px solid #d6a94e}.top a{color:#e8c779;text-decoration:none}.wrap{max-width:1100px;margin:24px auto;padding:0 16px}.intro,.lesson{background:#fff;border:1px solid #e2e6ed;border-radius:12px;padding:18px;margin-bottom:16px}.muted{color:#667085}.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}.terminal{background:#080e18;color:#d8e2ef;border-radius:12px;overflow:hidden;box-shadow:0 8px 28px #101c3220}.bar{padding:12px 16px;background:#131e30;color:#e8c779;font-size:13px;display:flex;justify-content:space-between}.screen{height:390px;overflow:auto;padding:16px;font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.line{margin:0 0 5px}.prompt{color:#e8c779}.inputrow{display:flex;gap:8px;padding:12px;border-top:1px solid #263449}.inputrow span{color:#e8c779;font:14px monospace;padding-top:10px}.inputrow input{min-width:0;flex:1;background:#111c2d;color:white;border:1px solid #34445c;border-radius:7px;padding:11px;font:14px monospace;outline:none}.inputrow button,.quick button{border:0;border-radius:7px;background:#d6a94e;color:#101c32;font-weight:700;padding:10px 14px;cursor:pointer}.quick{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 12px}.quick button{background:#263449;color:#f4d995;font-size:12px}.sidebox{background:white;border:1px solid #e2e6ed;border-radius:12px;padding:16px;margin-bottom:14px}.sidebox h3{margin:0 0 10px}.task{padding:10px 0;border-bottom:1px solid #e2e6ed;font-size:14px}.task:last-child{border:0}.task button{display:block;margin-top:7px;background:#101c32;color:white;border:0;border-radius:6px;padding:7px 10px}.notice{font-size:12px;color:#667085;line-height:1.5}.status{font-size:12px;color:#a9d8b7}@media(max-width:780px){.layout{grid-template-columns:1fr}.screen{height:340px}.wrap{margin:16px auto}}
+</style>
+</head>
+<body>
+<header class="top"><a href="dashboard.html">← Student dashboard</a><strong style="float:right">LOWERLIGHTHOUSE WEB ACADEMY</strong></header>
+<main class="wrap">
+<section class="intro"><h1 style="margin:0 0 8px">Practical Linux Terminal</h1><p class="muted" style="margin:0">Practise essential command-line skills in a safe, browser-based learning environment. Your practice files are temporary and reset when you refresh.</p></section>
+<div class="layout">
+<section>
+<div class="terminal">
+<div class="bar"><span>llwa-lab — bash practice</span><span class="status">● LAB READY</span></div>
+<div id="screen" class="screen" role="log" aria-live="polite"></div>
+<form id="commandForm" class="inputrow" autocomplete="off"><span>student@llwa:~$</span><input id="command" aria-label="Terminal command" placeholder="Type help and press Enter" spellcheck="false" autocomplete="off"><button>Run</button></form>
+<div class="quick"><button type="button" data-cmd="help">help</button><button type="button" data-cmd="pwd">pwd</button><button type="button" data-cmd="ls">ls</button><button type="button" data-cmd="whoami">whoami</button><button type="button" data-cmd="clear">clear</button></div>
+</div>
+<p class="notice">Safety note: this is a simulated Linux lab, not a connection to the academy server or your phone. Commands run only against a small in-memory practice file system. Network scanning, external access and system-level commands are not available.</p>
+</section>
+<aside>
+<div class="sidebox"><h3>Practice tasks</h3>
+<div class="task"><b>1. Find your location</b><div class="muted">Run <code>pwd</code>.</div><button type="button" data-cmd="pwd">Try task</button></div>
+<div class="task"><b>2. List your files</b><div class="muted">Run <code>ls</code>.</div><button type="button" data-cmd="ls">Try task</button></div>
+<div class="task"><b>3. Create a folder</b><div class="muted">Run <code>mkdir projects</code>.</div><button type="button" data-cmd="mkdir projects">Try task</button></div>
+<div class="task"><b>4. Create a file</b><div class="muted">Run <code>touch projects/notes.txt</code>.</div><button type="button" data-cmd="touch projects/notes.txt">Try task</button></div>
+<div class="task"><b>5. Write a note</b><div class="muted">Run <code>echo Hello Linux</code>.</div><button type="button" data-cmd="echo Hello Linux">Try task</button></div>
+</div>
+<div class="sidebox"><h3>Commands available</h3><p class="muted" style="font-size:13px;line-height:1.8;margin-bottom:0"><code>help</code>, <code>pwd</code>, <code>ls</code>, <code>cd</code>, <code>mkdir</code>, <code>touch</code>, <code>cat</code>, <code>echo</code>, <code>whoami</code>, <code>date</code>, <code>uname</code>, <code>clear</code>.</p></div>
+</aside>
+</div>
+</main>
+<script type="module">
+import {guard} from "../auth-guard.js";
+import {db} from "../firebase.js";
+import {doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const screen=document.getElementById("screen"),input=document.getElementById("command"),form=document.getElementById("commandForm");
+try{const user=await guard({loginPath:"../login.html"});const profile=(await getDoc(doc(db,"users",user.uid))).data()||{};if(profile.enrollmentStatus!=="active"){document.querySelector("main").innerHTML='<section class="intro"><h1>Enrollment required</h1><p class="muted">The practical terminal is available to students with an active academy enrollment.</p><a href="../payment.html">Open payment page</a> · <a href="dashboard.html">Return to dashboard</a></section>';throw new Error("Inactive enrollment");}}catch(e){if(e.message!=="Inactive enrollment"){document.querySelector("main").innerHTML='<section class="intro"><h1>Sign-in required</h1><p class="muted">Please sign in with your student account to use the practical terminal.</p><a href="../login.html">Go to login</a></section>';}throw e;}
+const fs={"/home/student":{"type":"dir"},"/home/student/readme.txt":{type:"file",content:"Welcome to the Lowerlighthouse Linux practice lab.\nType help to see the available commands."}};
+let cwd="/home/student",history=[],historyIndex=0;
+function print(text="",cls=""){const p=document.createElement("div");p.className="line "+cls;p.textContent=text;screen.append(p);screen.scrollTop=screen.scrollHeight;}
+function norm(path){const parts=(path.startsWith("/")?path:cwd+"/"+path).split("/");const out=[];for(const p of parts){if(!p||p===".")continue;if(p==="..")out.pop();else out.push(p);}return "/"+out.join("/");}
+function exists(path){return Object.prototype.hasOwnProperty.call(fs,path);}
+function run(raw){const cmd=raw.trim();if(!cmd)return;print("student@llwa:"+cwd.replace("/home/student","~")+"$ "+cmd,"prompt");const [name,...args]=cmd.split(/\s+/);const arg=args.join(" ");
+switch(name){
+case "help":print("Available: help, pwd, ls, cd, mkdir, touch, cat, echo, whoami, date, uname, clear");print("This training terminal uses a safe simulated file system.");break;
+case "clear":screen.textContent="";break;
+case "pwd":print(cwd);break;
+case "whoami":print("student");break;
+case "date":print(new Date().toString());break;
+case "uname":print("Linux llwa-lab 6.1.0-browser x86_64 (simulated)");break;
+case "ls":{const dir=norm(arg||".");if(!exists(dir)||fs[dir].type!=="dir"){print("ls: cannot access '"+(arg||".")+"': no such directory");break;}const prefix=dir==="/" ? "/" : dir+"/";const names=[...new Set(Object.keys(fs).filter(k=>k.startsWith(prefix)&&k!==dir).map(k=>k.slice(prefix.length).split("/")[0]))];print(names.length?names.join("   "):"(empty directory)");break;}
+case "cd":{const dest=norm(arg||"/home/student");if(exists(dest)&&fs[dest].type==="dir")cwd=dest;else print("cd: no such directory: "+arg);break;}
+case "mkdir":{if(!arg){print("usage: mkdir folder");break;}const p=norm(arg);if(exists(p))print("mkdir: already exists");else{const parent=p.slice(0,p.lastIndexOf("/"))||"/";if(!exists(parent)||fs[parent].type!=="dir")print("mkdir: parent directory does not exist");else{fs[p]={type:"dir"};print("created directory "+p);}}break;}
+case "touch":{if(!arg){print("usage: touch filename");break;}const p=norm(arg),parent=p.slice(0,p.lastIndexOf("/"))||"/";if(!exists(parent)||fs[parent].type!=="dir")print("touch: parent directory does not exist");else{if(!exists(p))fs[p]={type:"file",content:""};print("file ready: "+p);}break;}
+case "cat":{if(!arg){print("usage: cat filename");break;}const p=norm(arg);if(!exists(p)||fs[p].type!=="file")print("cat: file not found");else print(fs[p].content||"(empty file)");break;}
+case "echo":print(arg);break;
+default:print(name+": command not available in this learning lab. Type help.");
+}}
+form.addEventListener("submit",e=>{e.preventDefault();const v=input.value;run(v);if(v.trim()){history.push(v);historyIndex=history.length;}input.value="";input.focus();});
+input.addEventListener("keydown",e=>{if(e.key==="ArrowUp"){e.preventDefault();if(historyIndex>0)input.value=history[--historyIndex];}if(e.key==="ArrowDown"){e.preventDefault();if(historyIndex<history.length-1)input.value=history[++historyIndex];else{historyIndex=history.length;input.value="";}}});
+document.querySelectorAll("[data-cmd]").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.cmd;run(v);if(v!=="clear")history.push(v);input.focus();}));
+print("Lowerlighthouse Web Academy — Linux Practice Lab");
+print("Welcome, student. Your sandbox is ready.");
+print("Type help to view commands. Try pwd, ls, mkdir practice, then ls.");
+print("");
+</script>
+</body></html>
