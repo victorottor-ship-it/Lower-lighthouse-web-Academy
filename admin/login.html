@@ -4,7 +4,7 @@
 </style></head><body><main class="wrap"><a class="back" href="../student/dashboard.html">← Student dashboard</a><section class="panel"><h1>Admin</h1><p class="muted">Sign in with the authorized, email-verified administrator account.</p><form id="adminLogin"><label for="email">Administrator email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button class="btn" id="submit" type="submit">Log in as Admin</button><p class="msg" id="message" role="status" aria-live="polite"></p></form></section></main>
 <script type="module">
 import {auth} from "../firebase.js";
-import {signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {signInWithEmailAndPassword,signOut,sendEmailVerification} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const ADMIN_EMAIL="victorottor@gmail.com";
 const form=document.getElementById("adminLogin"),message=document.getElementById("message"),button=document.getElementById("submit");
 form.addEventListener("submit",async event=>{event.preventDefault();button.disabled=true;message.textContent="Checking administrator access…";
@@ -14,7 +14,7 @@ try{
  if(auth.currentUser)await signOut(auth);
  const credential=await signInWithEmailAndPassword(auth,email,document.getElementById("password").value);
  await credential.user.reload();
- if(!credential.user.emailVerified){await signOut(auth);throw new Error("Verify this email address first, then sign in again. Use the Firebase password-reset or verification flow if needed.");}
+ if(!credential.user.emailVerified){await sendEmailVerification(credential.user);await signOut(auth);throw new Error("A verification email has been sent. Open it, verify your email, then return here and sign in again.");}
  location.href="dashboard.html";
 }catch(error){
  const code=error.code||"";
