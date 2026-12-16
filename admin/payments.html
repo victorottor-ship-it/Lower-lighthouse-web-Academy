@@ -41,6 +41,8 @@ try{
     if(!confirm("Have you personally confirmed this ₦50,000 transfer in OPay? Approving will activate this student's account."))return;
     approve.disabled=reject.disabled=true;note.textContent="Activating student and recording approval…";
     try{
+     if(!auth.currentUser)throw new Error("Administrator session expired. Sign in again.");
+     await auth.currentUser.getIdToken(true);
      await updateDoc(doc(db,"users",d.uid),{enrollmentStatus:"active",paymentReference:d.transaction_reference,paymentVerifiedAt:serverTimestamp()});
      await call("review",{id:d.id,status:"approved"});
      note.textContent="Payment approved and student access activated.";card.remove();
