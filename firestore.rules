@@ -45,7 +45,11 @@ service cloud.firestore {
     match /modules/{id}  { allow read: if active() || isAdmin(); allow write: if isAdmin(); }
     match /lessons/{id}  { allow read: if (active() && resource.data.published == true) || isAdmin(); allow write: if isAdmin(); }
     match /pdfResources/{id} { allow read: if (active() && resource.data.published == true) || isAdmin(); allow write: if isAdmin(); }
-    match /liveClasses/{id}  { allow read: if (active() && resource.data.published == true) || isAdmin(); allow write: if isAdmin(); }\n    match /studentResults/{id} {\n      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.published == true);\n      allow create, update, delete: if isAdmin();\n    }
+    match /liveClasses/{id}  { allow read: if (active() && resource.data.published == true) || isAdmin(); allow write: if isAdmin(); }
+    match /studentResults/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.published == true);
+      allow create, update, delete: if isAdmin();
+    }
     match /payments/{id} { allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); allow write: if false; }
     match /enrollments/{id} { allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); allow write: if isAdmin(); }
     match /attendance/{id} { allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); allow write: if isAdmin(); }
