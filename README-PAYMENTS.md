@@ -1,4 +1,4 @@
-# Lowerlighthouse Web Academy — OPay payments and student content
+# Light House Web Academy — OPay payments and student content
 
 ## Payment method
 The academy uses manual OPay transfer and administrator verification. The registration and course access fee is **₦50,000**.
