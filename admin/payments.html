@@ -62,7 +62,7 @@ try{
      if(!root.querySelector(".item"))root.textContent="There are no pending payment submissions.";
     }catch(err){
      const code=err?.code? " ["+err.code+"]":"";
-     note.textContent="Failed while "+stage+code+": "+(err?.message||String(err))+". "+(err?.code==="permission-denied"&&stage.includes("Firestore")?"The deployed Firestore rules may not yet include the verified-admin activation rule. Publish the repository firestore.rules file to Firebase project lowerlighthouse-web-academy, then retry only after checking the student profile. ":"")+"No further approval step was attempted. If Firebase activation succeeded but Supabase review failed, check the student record before retrying.";
+     note.textContent="Failed while "+stage+code+": "+(err?.message||String(err))+". "+(err?.code==="permission-denied"&&stage.includes("Firestore")?"The deployed Firestore rules may not yet include the verified-admin activation rule. Publish the repository firestore.rules file to Firebase project light house-web-academy, then retry only after checking the student profile. ":"")+"No further approval step was attempted. If Firebase activation succeeded but Supabase review failed, check the student record before retrying.";
      approve.disabled=reject.disabled=false;
     }
    });
