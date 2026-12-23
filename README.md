@@ -1,4 +1,4 @@
-# LOWERLIGHTHOUSE WEB ACADEMY: Foundation (v0.1)
+# LIGHT HOUSE WEB ACADEMY: Foundation (v0.1)
 
 ## What is built
 Public home, registration, login and password reset; Firebase Auth; Firestore student profiles (no passwords stored);
